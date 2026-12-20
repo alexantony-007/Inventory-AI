@@ -61,7 +61,7 @@ export default function Setup() {
           Create household
         </button>
       </form>
-      {err && <p className="text-sm text-red-700">{err}</p>}
+      {err && <p className="text-sm text-red-700 dark:text-red-400">{err}</p>}
     </main>
   );
 }

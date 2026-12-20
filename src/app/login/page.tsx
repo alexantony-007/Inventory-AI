@@ -72,7 +72,7 @@ export default function Login() {
       <button className="text-sm underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
         {mode === "in" ? "New here? Create an account" : "Have an account? Sign in"}
       </button>
-      {msg && <p className="text-sm text-red-700">{msg}</p>}
+      {msg && <p className="text-sm text-red-700 dark:text-red-400">{msg}</p>}
     </main>
   );
 }

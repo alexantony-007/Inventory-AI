@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --ink: 28 37 48;
+  --paper: 244 245 242;
+  --surface: 255 255 255;
+  --tape: 240 180 41;
+  --line: 217 219 211;
+  --pine: 47 107 79;
+}
+
+.dark {
+  color-scheme: dark;
+  --ink: 235 237 232;
+  --paper: 19 24 30;
+  --surface: 28 35 44;
+  --tape: 240 180 41;
+  --line: 47 57 69;
+  --pine: 52 122 89;
+}
+
 @layer base {
   body {
     @apply bg-paper text-ink antialiased;
@@ -15,15 +35,15 @@
 }
 
 @layer components {
-  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-3 text-base; }
+  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-3 text-base text-ink placeholder:text-ink/45; }
   .btn { @apply inline-flex w-full items-center justify-center rounded-lg px-4 py-3 font-medium disabled:opacity-40; }
-  .btn-primary { @apply btn bg-ink text-white; }
+  .btn-primary { @apply btn bg-ink text-paper; }
   .btn-save { @apply btn bg-pine text-white; }
-  .btn-outline { @apply btn border border-ink/30 bg-white; }
-  .btn-danger { @apply inline-flex items-center justify-center rounded-lg border border-red-700 bg-white px-4 py-3 font-medium text-red-700; }
-  .btn-small { @apply inline-flex items-center justify-center rounded-lg border border-ink/30 bg-white px-4 py-2 text-sm font-medium; }
-  .card { @apply rounded-xl border border-line bg-white p-4; }
+  .btn-outline { @apply btn border border-ink/30 bg-surface; }
+  .btn-danger { @apply inline-flex items-center justify-center rounded-lg border border-red-700 bg-surface px-4 py-3 font-medium text-red-700 dark:border-red-400 dark:text-red-400; }
+  .btn-small { @apply inline-flex items-center justify-center rounded-lg border border-ink/30 bg-surface px-4 py-2 text-sm font-medium; }
+  .card { @apply rounded-xl border border-line bg-surface p-4; }
   .muted { @apply text-sm text-ink/60; }
   .page { @apply mx-auto max-w-xl space-y-5 p-4 pb-28; }
-  .label-tag { @apply inline-block rounded bg-tape px-2 py-0.5 text-sm font-medium text-ink; }
+  .label-tag { @apply inline-block rounded bg-tape px-2 py-0.5 text-sm font-medium text-[#1C2530]; }
 }

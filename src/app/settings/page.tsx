@@ -3,6 +3,7 @@ import Nav from "@/components/Nav";
 import MembersPanel from "@/components/MembersPanel";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import PushToggle from "@/components/PushToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Settings() {
@@ -26,6 +27,11 @@ export default async function Settings() {
             Download ERPNext Excel
           </a>
         )}
+      </section>
+
+      <section className="space-y-2">
+        <h2>Appearance</h2>
+        <ThemeToggle />
       </section>
 
       <section className="space-y-2">

@@ -37,7 +37,7 @@ export default function MembersPanel({ members, myId }: { members: any[]; myId: 
               {m.display_name} <span className="muted">({m.role})</span>
             </span>
             {m.role !== "owner" && m.user_id !== myId && (
-              <button onClick={() => remove(m.user_id)} className="text-sm font-medium text-red-700">
+              <button onClick={() => remove(m.user_id)} className="text-sm font-medium text-red-700 dark:text-red-400">
                 Remove
               </button>
             )}

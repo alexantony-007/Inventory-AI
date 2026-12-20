@@ -22,7 +22,7 @@ export default function ItemDetails({ item }: { item: any }) {
           </div>
         )}
         {days !== null && (
-          <div className={days < 0 ? "text-red-700" : days < 60 ? "font-medium text-orange-700" : ""}>
+          <div className={days < 0 ? "text-red-700 dark:text-red-400" : days < 60 ? "font-medium text-orange-700 dark:text-orange-400" : ""}>
             Warranty:{" "}
             {days < 0 ? `ended ${-days} days ago` : `${days} days left`} (ends {item.warranty_end})
           </div>

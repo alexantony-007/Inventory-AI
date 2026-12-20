@@ -22,7 +22,7 @@ export default async function NewItem({
     <Link
       href={href}
       className={`flex-1 rounded-lg px-2 py-2 text-center text-sm ${
-        on ? "bg-ink font-medium text-white" : "border border-line bg-white"
+        on ? "bg-ink font-medium text-paper" : "border border-line bg-surface"
       }`}
     >
       {label}

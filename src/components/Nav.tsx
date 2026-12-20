@@ -16,7 +16,7 @@ export default function Nav() {
     href === "/" ? path === "/" : href === "/items" ? path === "/items" : path.startsWith(href);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-xl justify-around">
         {links.map((l) => (
           <li key={l.href}>

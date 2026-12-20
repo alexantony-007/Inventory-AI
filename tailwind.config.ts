@@ -1,15 +1,17 @@
 import type { Config } from "tailwindcss";
 
 export default {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: "#1C2530",
-        paper: "#F4F5F2",
-        tape: "#F0B429",
-        line: "#D9DBD3",
-        pine: "#2F6B4F",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        tape: "rgb(var(--tape) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        pine: "rgb(var(--pine) / <alpha-value>)",
       },
     },
   },
