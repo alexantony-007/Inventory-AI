@@ -26,6 +26,7 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/login") ||
     path.startsWith("/auth") ||
     path.startsWith("/api/cron") ||
+    path.startsWith("/api/keepalive") ||
     path.startsWith("/manifest") ||
     path.startsWith("/sw.js") ||
     path.startsWith("/offline.html") ||

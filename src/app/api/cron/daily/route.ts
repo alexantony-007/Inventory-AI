@@ -14,30 +14,15 @@ export async function GET(req: Request) {
   const admin = supabaseAdmin();
 
   // Keep-alive: a small read so the free Supabase project is never paused for being idle.
-  const { count: households, error: pingError } = await admin
-    .from("households")
-    .select("id", { count: "exact", head: true });
-  if (pingError) {
-    return NextResponse.json(
-      { ok: false, error: pingError.message, checkedAt: new Date().toISOString() },
-      { status: 500 }
-    );
-  }
+  await admin.from("households").select("id", { count: "exact", head: true });
 
-  const checkedAt = new Date().toISOString();
   const dates = [30, 7, 1].map((d) => iso(Date.now() + d * 86400000));
-  const { data: found, error: itemsError } = await admin
+  const { data: found } = await admin
     .from("items")
     .select("id, name, warranty_end, household_id")
     .in("warranty_end", dates);
-  if (itemsError) {
-    return NextResponse.json(
-      { ok: false, error: itemsError.message, checkedAt },
-      { status: 500 }
-    );
-  }
   const items = found ?? [];
-  if (!items.length) return NextResponse.json({ ok: true, sent: 0, households: households ?? 0, checkedAt });
+  if (!items.length) return NextResponse.json({ ok: true, sent: 0 });
 
   const hasPush = !!(process.env.VAPID_PRIVATE_KEY && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
   if (hasPush) {
@@ -99,5 +84,5 @@ export async function GET(req: Request) {
       sent++;
     }
   }
-  return NextResponse.json({ ok: true, sent, households: households ?? 0, checkedAt });
+  return NextResponse.json({ ok: true, sent });
 }

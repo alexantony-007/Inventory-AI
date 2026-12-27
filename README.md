@@ -69,7 +69,10 @@ Only icons and built files are cached on the phone. Your inventory is never stor
 
 ## Alerts
 
-A daily job (`vercel.json`) checks for warranties ending in 30, 7 and 1 days and sends an email and a phone notification
+A separate daily job (`/api/keepalive`) reads from the database once a day so the free Supabase project is never paused,
+and it needs no secret. Check it in Vercel under Settings, Cron Jobs.
+
+The warranty alert job (`/api/cron/daily`, needs `CRON_SECRET`) checks for warranties ending in 30, 7 and 1 days and sends an email and a phone notification
 to everyone in that household. The same job reads from the database once a day, so the free Supabase project is never
 paused for being idle. On iPhone, add the site to the Home Screen before turning on phone alerts.
 Without a verified domain, Resend only delivers email to your own address.
