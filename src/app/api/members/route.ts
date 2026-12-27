@@ -1,17 +1,10 @@
 import { NextResponse } from "next/server";
-import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { activeMembership } from "@/lib/household";
 
 async function ownerContext() {
-  const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
-  const { data: me } = await supabase
-    .from("members")
-    .select("household_id, role")
-    .eq("user_id", auth.user.id)
-    .eq("role", "owner")
-    .maybeSingle();
-  return me ? { userId: auth.user.id, householdId: me.household_id as string } : null;
+  const m = await activeMembership();
+  return m && m.role === "owner" ? { userId: m.user.id, householdId: m.householdId } : null;
 }
 
 export async function POST(req: Request) {

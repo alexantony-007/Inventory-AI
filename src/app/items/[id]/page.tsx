@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Nav from "@/components/Nav";
 import ItemDetails from "@/components/ItemDetails";
 import DeleteButton from "@/components/DeleteButton";
 import { requireHousehold } from "@/lib/household";
@@ -85,7 +84,6 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       ) : (
         <p className="muted">Only the owner can edit or delete items.</p>
       )}
-      <Nav />
     </main>
   );
 }

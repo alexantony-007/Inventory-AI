@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
-import Nav from "@/components/Nav";
+import Chevron from "@/components/Chevron";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Boxes() {
@@ -36,18 +36,20 @@ export default async function Boxes() {
       <Link href="/boxes/labels" className="btn-outline">
         Print QR labels
       </Link>
-      <ul className="divide-y divide-line">
+      <ul>
         {boxes.map((b) => (
           <li key={b.id}>
-            <Link href={`/boxes/${b.id}`} className="flex items-center justify-between py-3">
+            <Link href={`/boxes/${b.id}`} className="list-row">
               <span className="font-medium">{b.label}</span>
-              <span className="muted">{b.items?.[0]?.count ?? 0} items</span>
+              <span className="flex items-center gap-2">
+                <span className="muted">{b.items?.[0]?.count ?? 0} items</span>
+                <Chevron />
+              </span>
             </Link>
           </li>
         ))}
         {!boxes.length && <li className="py-3 muted">No boxes yet. Add one above.</li>}
       </ul>
-      <Nav />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
-import { supabaseServer } from "@/lib/supabase/server";
+import { activeMembership } from "@/lib/household";
 
 // Change these column names if your ERPNext import template differs.
 // In ERPNext: Data Import, choose the doctype, then Download Template to see the exact names.
@@ -35,17 +35,11 @@ const slug = (s: string) =>
   s.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 export async function GET() {
-  const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-
-  const { data: me } = await supabase
-    .from("members")
-    .select("role, household_id, households(name, is_business, default_currency)")
-    .eq("user_id", auth.user.id)
-    .maybeSingle();
-  const hh: any = me?.households;
-  if (!me || me.role !== "owner" || !hh?.is_business)
+  const m = await activeMembership();
+  if (!m) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const supabase = m.supabase;
+  const hh: any = m.household;
+  if (m.role !== "owner" || !hh?.is_business)
     return NextResponse.json({ error: "Only the owner of a business household can export" }, { status: 403 });
 
   const { data } = await supabase
@@ -53,7 +47,7 @@ export async function GET() {
     .select(
       "id, parent_id, name, brand, model, purchase_date, purchase_price, currency, asset_tag, supplier_name, is_assembly, categories(name, in_erpnext), boxes(label)"
     )
-    .eq("household_id", me.household_id)
+    .eq("household_id", m.householdId)
     .order("name");
   const everything: any[] = data ?? [];
 

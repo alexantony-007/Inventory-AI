@@ -28,6 +28,7 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/api/cron") ||
     path.startsWith("/manifest") ||
     path.startsWith("/sw.js") ||
+    path.startsWith("/offline.html") ||
     path.startsWith("/icons");
 
   if (!data.user && !open) {

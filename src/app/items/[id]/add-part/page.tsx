@@ -1,4 +1,3 @@
-import Nav from "@/components/Nav";
 import ItemForm from "@/components/ItemForm";
 import { requireHousehold } from "@/lib/household";
 
@@ -24,7 +23,6 @@ export default async function AddPart({ params }: { params: Promise<{ id: string
         parentId={id}
         redirectTo={`/items/${id}`}
       />
-      <Nav />
     </main>
   );
 }

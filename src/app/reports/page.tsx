@@ -1,4 +1,3 @@
-import Nav from "@/components/Nav";
 import ReportPdf from "@/components/ReportPdf";
 import { requireHousehold } from "@/lib/household";
 
@@ -70,7 +69,6 @@ export default async function Reports() {
       {block("By category", byCat)}
       {block("By box", byBox)}
       <ReportPdf title={`${household.name} inventory`} rows={rows} totals={totals} />
-      <Nav />
     </main>
   );
 }

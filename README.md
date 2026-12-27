@@ -14,7 +14,7 @@ track assemblies like a custom PC, and get warranty alerts. Businesses can expor
   (for example "13 mm combination wrench"), so a single broken tool is easy to replace.
 - Small photo storage: Claude reads a sharp copy, but only a smaller copy (about 100 to 200 KB) is kept
 - Warranty alerts by email and phone notification
-- Many households, each with an owner and sub-accounts. Members add items, only the owner edits or deletes.
+- Many households. One person can own several houses (a home, a beach house, a workshop) and switch between them from the top bar. Each house has its own owner and sub-accounts. Members add items, only the owner edits or deletes.
 - Home or business households. Business households get asset tags, supplier names and an ERPNext 16 Excel export.
 - Value report with PDF export
 - Currency can be changed per item. The language is chosen once at setup (screens are English for now).
@@ -60,6 +60,12 @@ npm run dev
 ## Google sign-in (optional)
 
 Turn on the Google provider in Supabase under Authentication, Providers.
+
+## Install it on your phone (PWA)
+
+Open your site in Chrome on Android or Safari on iPhone, then use Add to Home Screen (Android also shows an Install button
+in Settings). It opens full screen like an app, with a bottom bar, and shows an offline page when there is no internet.
+Only icons and built files are cached on the phone. Your inventory is never stored offline.
 
 ## Alerts
 

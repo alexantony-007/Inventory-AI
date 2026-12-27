@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CURRENCIES, LANGUAGES } from "@/lib/constants";
 
 export default function Setup() {
@@ -9,6 +9,11 @@ export default function Setup() {
   const [currency, setCurrency] = useState("AED");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [another, setAnother] = useState(false);
+
+  useEffect(() => {
+    setAnother(new URLSearchParams(location.search).get("new") === "1");
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,12 +31,12 @@ export default function Setup() {
   }
 
   return (
-    <main className="mx-auto max-w-sm space-y-5 p-6 pt-12">
-      <h1>Set up your household</h1>
+    <main className="mx-auto max-w-sm space-y-5 p-6 pt-[calc(3rem+env(safe-area-inset-top))]">
+      <h1>{another ? "Add another house or business" : "Set up your household"}</h1>
       <form onSubmit={submit} className="space-y-3">
         <input
           className="input"
-          placeholder="Household or business name"
+          placeholder="Name, for example Beach house or Workshop"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -58,10 +63,15 @@ export default function Setup() {
           ))}
         </select>
         <button className="btn-primary" disabled={busy}>
-          Create household
+          {another ? "Create and switch to it" : "Create household"}
         </button>
+        {another && (
+          <a href="/" className="btn-outline">
+            Cancel
+          </a>
+        )}
       </form>
-      {err && <p className="text-sm text-red-700 dark:text-red-400">{err}</p>}
+      {err && <p className="text-sm text-red-700">{err}</p>}
     </main>
   );
 }

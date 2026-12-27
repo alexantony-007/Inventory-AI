@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import Nav from "@/components/Nav";
 import EditForm from "@/components/EditForm";
 import { requireHousehold } from "@/lib/household";
 
@@ -19,7 +18,6 @@ export default async function Edit({ params }: { params: Promise<{ id: string }>
     <main className="page">
       <h1>Edit {item.name}</h1>
       <EditForm item={item} cats={cats ?? []} boxes={boxes ?? []} />
-      <Nav />
     </main>
   );
 }

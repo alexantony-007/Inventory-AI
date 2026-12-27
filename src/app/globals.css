@@ -2,48 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --ink: 28 37 48;
-  --paper: 244 245 242;
-  --surface: 255 255 255;
-  --tape: 240 180 41;
-  --line: 217 219 211;
-  --pine: 47 107 79;
-}
-
-.dark {
-  color-scheme: dark;
-  --ink: 235 237 232;
-  --paper: 19 24 30;
-  --surface: 28 35 44;
-  --tape: 240 180 41;
-  --line: 47 57 69;
-  --pine: 52 122 89;
-}
-
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
   body {
     @apply bg-paper text-ink antialiased;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  a, button, summary, label, select, input, textarea {
+    touch-action: manipulation;
+  }
+  button, nav, summary {
+    -webkit-user-select: none;
+    user-select: none;
   }
   h1 { @apply text-2xl font-semibold tracking-tight; }
   h2 { @apply text-base font-semibold; }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     @apply outline-none ring-2 ring-ink/40;
   }
+  input[type="checkbox"] {
+    @apply h-6 w-6 shrink-0 rounded;
+    accent-color: #1C2530;
+  }
+  input[type="range"] {
+    @apply h-10 w-full;
+    accent-color: #1C2530;
+  }
+  input[type="file"] {
+    @apply w-full text-sm;
+  }
+  input[type="file"]::file-selector-button {
+    @apply mr-3 min-h-11 rounded-lg border-0 bg-ink px-4 py-2.5 text-sm font-medium text-white;
+  }
+  summary { @apply min-h-11 list-none py-2; }
+  summary::-webkit-details-marker { display: none; }
 }
 
 @layer components {
-  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-3 text-base text-ink placeholder:text-ink/45; }
-  .btn { @apply inline-flex w-full items-center justify-center rounded-lg px-4 py-3 font-medium disabled:opacity-40; }
-  .btn-primary { @apply btn bg-ink text-paper; }
+  .input { @apply min-h-12 w-full rounded-xl border border-line bg-white px-3 py-3 text-base; }
+  .btn { @apply inline-flex min-h-12 w-full select-none items-center justify-center rounded-xl px-4 py-3 text-base font-medium transition-transform active:scale-[0.98] disabled:opacity-40; }
+  .btn-primary { @apply btn bg-ink text-white; }
   .btn-save { @apply btn bg-pine text-white; }
-  .btn-outline { @apply btn border border-ink/30 bg-surface; }
-  .btn-danger { @apply inline-flex items-center justify-center rounded-lg border border-red-700 bg-surface px-4 py-3 font-medium text-red-700 dark:border-red-400 dark:text-red-400; }
-  .btn-small { @apply inline-flex items-center justify-center rounded-lg border border-ink/30 bg-surface px-4 py-2 text-sm font-medium; }
-  .card { @apply rounded-xl border border-line bg-surface p-4; }
+  .btn-outline { @apply btn border border-ink/30 bg-white; }
+  .btn-danger { @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-red-700 bg-white px-4 py-3 font-medium text-red-700 transition-transform active:scale-[0.98]; }
+  .btn-small { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-ink/30 bg-white px-4 py-2 text-sm font-medium transition-transform active:scale-[0.98]; }
+  .card { @apply rounded-2xl border border-line bg-white p-4; }
   .muted { @apply text-sm text-ink/60; }
-  .page { @apply mx-auto max-w-xl space-y-5 p-4 pb-28; }
-  .label-tag { @apply inline-block rounded bg-tape px-2 py-0.5 text-sm font-medium text-[#1C2530]; }
+  .page {
+    @apply mx-auto max-w-xl space-y-5 p-4;
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+  .label-tag { @apply inline-block rounded bg-tape px-2 py-0.5 text-sm font-medium text-ink; }
+  .list-row { @apply -mx-2 flex min-h-14 items-center justify-between gap-3 rounded-xl px-2 py-2 active:bg-ink/5; }
 }

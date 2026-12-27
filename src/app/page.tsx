@@ -1,57 +1,77 @@
 import Link from "next/link";
-import Nav from "@/components/Nav";
+import Chevron from "@/components/Chevron";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Dashboard() {
-  const { supabase, user, role, household, householdId } = await requireHousehold();
+  const { supabase, user, role, householdId } = await requireHousehold();
 
-  let mineQuery = supabase
+  let recent = supabase
     .from("items")
     .select("id, name, brand, model, boxes(label)")
     .eq("household_id", householdId)
     .is("parent_id", null)
     .order("created_at", { ascending: false })
-    .limit(20);
-  if (role !== "owner") mineQuery = mineQuery.eq("created_by", user.id);
-  const { data: items } = await mineQuery;
+    .limit(15);
+  if (role !== "owner") recent = recent.eq("created_by", user.id);
 
   const today = new Date().toISOString().slice(0, 10);
   const soon = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-  const { data: expiring } = await supabase
-    .from("items")
-    .select("id, name, warranty_end")
-    .eq("household_id", householdId)
-    .gte("warranty_end", today)
-    .lte("warranty_end", soon)
-    .order("warranty_end");
 
-  const { count } = await supabase
-    .from("items")
-    .select("id", { count: "exact", head: true })
-    .eq("household_id", householdId);
+  const [{ data: items }, { data: expiring }, { count: itemCount }, { count: boxCount }] = await Promise.all([
+    recent,
+    supabase
+      .from("items")
+      .select("id, name, warranty_end")
+      .eq("household_id", householdId)
+      .gte("warranty_end", today)
+      .lte("warranty_end", soon)
+      .order("warranty_end"),
+    supabase.from("items").select("id", { count: "exact", head: true }).eq("household_id", householdId),
+    supabase.from("boxes").select("id", { count: "exact", head: true }).eq("household_id", householdId),
+  ]);
+
+  const Tile = ({ href, n, label }: { href: string; n: number; label: string }) => (
+    <Link href={href} className="card block text-center transition-colors active:bg-ink/5">
+      <div className="text-2xl font-semibold">{n}</div>
+      <div className="muted">{label}</div>
+    </Link>
+  );
 
   return (
     <main className="page">
-      <header>
-        <h1>{household.name}</h1>
-        <p className="muted">{count ?? 0} items in total</p>
-      </header>
+      <div className="grid grid-cols-3 gap-3">
+        <Tile href="/items" n={itemCount ?? 0} label="Items" />
+        <Tile href="/boxes" n={boxCount ?? 0} label="Boxes" />
+        <Tile href="#expiring" n={expiring?.length ?? 0} label="Expiring" />
+      </div>
 
       <form action="/items" className="flex gap-2">
-        <input name="q" placeholder="Search items or boxes" className="input" />
+        <input name="q" placeholder="Search items or boxes" className="input" enterKeyHint="search" />
         <button className="btn-primary !w-auto">Search</button>
       </form>
 
-      <section className="space-y-2">
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/items/new" className="btn-primary">
+          Add item
+        </Link>
+        <Link href="/items/new?toolbox=1" className="btn-outline">
+          Add toolbox
+        </Link>
+      </div>
+
+      <section id="expiring" className="space-y-1">
         <h2>Warranties ending in 60 days</h2>
         {expiring?.length ? (
-          <ul className="space-y-1">
+          <ul>
             {expiring.map((i: any) => (
               <li key={i.id}>
-                <Link href={`/items/${i.id}`} className="underline">
-                  {i.name}
+                <Link href={`/items/${i.id}`} className="list-row">
+                  <span>
+                    <span className="block font-medium">{i.name}</span>
+                    <span className="muted">ends {i.warranty_end}</span>
+                  </span>
+                  <Chevron />
                 </Link>
-                <span className="muted"> ends {i.warranty_end}</span>
               </li>
             ))}
           </ul>
@@ -60,29 +80,29 @@ export default async function Dashboard() {
         )}
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-1">
         <h2>{role === "owner" ? "Recently added" : "Items you added"}</h2>
         {items?.length ? (
-          <ul className="divide-y divide-line">
+          <ul>
             {items.map((i: any) => (
               <li key={i.id}>
-                <Link href={`/items/${i.id}`} className="block py-3">
-                  <div className="font-medium">{i.name}</div>
-                  <div className="muted">
-                    {[i.brand, i.model].filter(Boolean).join(" ")}
-                    {i.boxes?.label ? ` · Box: ${i.boxes.label}` : ""}
-                  </div>
+                <Link href={`/items/${i.id}`} className="list-row">
+                  <span>
+                    <span className="block font-medium">{i.name}</span>
+                    <span className="muted">
+                      {[i.brand, i.model].filter(Boolean).join(" ")}
+                      {i.boxes?.label ? ` · Box: ${i.boxes.label}` : ""}
+                    </span>
+                  </span>
+                  <Chevron />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="muted">
-            Nothing here yet. <Link href="/items/new" className="underline">Add your first item</Link>.
-          </p>
+          <p className="muted">Nothing here yet. Tap Add item to start.</p>
         )}
       </section>
-      <Nav />
     </main>
   );
 }

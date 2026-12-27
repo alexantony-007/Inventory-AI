@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Nav from "@/components/Nav";
+import Chevron from "@/components/Chevron";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Items({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -24,24 +24,32 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     <main className="page">
       <h1>Items</h1>
       <form className="flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Search by name, model or box" className="input" />
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search by name, model or box"
+          className="input"
+          enterKeyHint="search"
+        />
         <button className="btn-primary !w-auto">Search</button>
       </form>
-      <ul className="divide-y divide-line">
+      <ul>
         {list.map((i) => (
           <li key={i.id}>
-            <Link href={`/items/${i.id}`} className="block py-3">
-              <div className="font-medium">{i.name}</div>
-              <div className="muted">
-                {[i.brand, i.model].filter(Boolean).join(" ")}
-                {i.boxes?.label ? ` · In box: ${i.boxes.label}` : " · No box yet"}
-              </div>
+            <Link href={`/items/${i.id}`} className="list-row">
+              <span>
+                <span className="block font-medium">{i.name}</span>
+                <span className="muted">
+                  {[i.brand, i.model].filter(Boolean).join(" ")}
+                  {i.boxes?.label ? ` · In box: ${i.boxes.label}` : " · No box yet"}
+                </span>
+              </span>
+              <Chevron />
             </Link>
           </li>
         ))}
         {!list.length && <li className="py-3 muted">No items found.</li>}
       </ul>
-      <Nav />
     </main>
   );
 }

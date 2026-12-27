@@ -1,13 +1,13 @@
 import Link from "next/link";
-import Nav from "@/components/Nav";
 import MembersPanel from "@/components/MembersPanel";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import PushToggle from "@/components/PushToggle";
-import ThemeToggle from "@/components/ThemeToggle";
+import InstallApp from "@/components/InstallApp";
+import HouseList from "@/components/HouseList";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Settings() {
-  const { supabase, user, role, household, householdId } = await requireHousehold();
+  const { supabase, user, role, household, householdId, households, canCreate } = await requireHousehold();
   const { data: members } = await supabase
     .from("members")
     .select("user_id, role, display_name")
@@ -16,6 +16,16 @@ export default async function Settings() {
   return (
     <main className="page">
       <h1>Settings</h1>
+
+      <section className="space-y-2">
+        <h2>Your houses</h2>
+        <HouseList households={households} activeId={householdId} canCreate={canCreate} />
+      </section>
+
+      <section className="space-y-2">
+        <h2>Install the app</h2>
+        <InstallApp />
+      </section>
 
       <section className="space-y-2">
         <h2>Reports and exports</h2>
@@ -30,11 +40,6 @@ export default async function Settings() {
       </section>
 
       <section className="space-y-2">
-        <h2>Appearance</h2>
-        <ThemeToggle />
-      </section>
-
-      <section className="space-y-2">
         <h2>Alerts</h2>
         <PushToggle />
       </section>
@@ -42,11 +47,11 @@ export default async function Settings() {
       {role === "owner" && (
         <>
           <section className="space-y-2">
-            <h2>Default currency</h2>
+            <h2>Default currency for {household.name}</h2>
             <CurrencyPicker householdId={householdId} current={household.default_currency} />
           </section>
           <section className="space-y-2">
-            <h2>Accounts</h2>
+            <h2>Accounts in {household.name}</h2>
             <MembersPanel members={members ?? []} myId={user.id} />
           </section>
         </>
@@ -55,7 +60,6 @@ export default async function Settings() {
       <form action="/auth/signout" method="post">
         <button className="btn-outline">Sign out</button>
       </form>
-      <Nav />
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
+import { ACTIVE_COOKIE, ACTIVE_COOKIE_OPTIONS } from "@/lib/household";
 import {
   ERPNEXT_EXISTING_CATEGORIES,
   ERPNEXT_NEW_CATEGORIES,
@@ -16,13 +17,10 @@ export async function POST(req: Request) {
 
   const admin = supabaseAdmin();
 
-  // One household per login
-  const { data: existing } = await admin
-    .from("members")
-    .select("id")
-    .eq("user_id", auth.user.id)
-    .limit(1);
-  if (existing?.length) return NextResponse.json({ error: "You already have a household" }, { status: 400 });
+  // A person can own many houses. A sub-account (member only) cannot create new ones.
+  const { data: mine } = await admin.from("members").select("role").eq("user_id", auth.user.id);
+  if (mine?.length && !mine.some((m) => m.role === "owner"))
+    return NextResponse.json({ error: "Only an owner can add another house" }, { status: 403 });
 
   const { data: hh, error } = await admin
     .from("households")
@@ -59,5 +57,8 @@ export async function POST(req: Request) {
 
   await admin.from("categories").insert(cats.map((c) => ({ ...c, household_id: hh.id })));
 
-  return NextResponse.json({ ok: true });
+  // Switch to the new house right away
+  const res = NextResponse.json({ ok: true, id: hh.id });
+  res.cookies.set(ACTIVE_COOKIE, hh.id, ACTIVE_COOKIE_OPTIONS);
+  return res;
 }

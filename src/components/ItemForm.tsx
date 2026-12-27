@@ -334,7 +334,7 @@ export default function ItemForm(props: {
                   ) : (
                     <span />
                   )}
-                  <button type="button" onClick={() => removeTool(t.id)} className="text-sm font-medium text-red-700 dark:text-red-400">
+                  <button type="button" onClick={() => removeTool(t.id)} className="text-sm font-medium text-red-700">
                     Remove
                   </button>
                 </div>

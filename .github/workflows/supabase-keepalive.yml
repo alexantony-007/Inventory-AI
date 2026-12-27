@@ -1,0 +1,59 @@
+name: Supabase Daily Keep-Alive
+
+on:
+  schedule:
+    # Runs daily at 06:30 UTC (10:30 GST), offset from Vercel's 05:00 UTC cron
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Supabase connection
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          set -euo pipefail
+          checked=0
+
+          if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "Pinging Supabase REST API..."
+            code=$(curl -sS -o /tmp/supa_resp.txt -w "%{http_code}" --max-time 30 \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              "${SUPABASE_URL%/}/rest/v1/households?select=id&limit=1")
+            echo "Supabase HTTP ${code}"
+            cat /tmp/supa_resp.txt
+            echo
+            if [ "${code}" -lt 200 ] || [ "${code}" -ge 300 ]; then
+              echo "::error::Supabase keep-alive returned HTTP ${code}"
+              exit 1
+            fi
+            checked=1
+          fi
+
+          if [ -n "${CRON_SECRET:-}" ]; then
+            target="${SITE_URL:-https://inventoryai.kachappilly.one}"
+            echo "Calling daily cron endpoint on ${target}..."
+            code=$(curl -sS -o /tmp/cron_resp.txt -w "%{http_code}" --max-time 60 \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              "${target%/}/api/cron/daily")
+            echo "Cron HTTP ${code}"
+            cat /tmp/cron_resp.txt
+            echo
+            if [ "${code}" -lt 200 ] || [ "${code}" -ge 300 ]; then
+              echo "::error::Daily cron endpoint returned HTTP ${code}"
+              exit 1
+            fi
+            checked=1
+          fi
+
+          if [ "${checked}" -eq 0 ]; then
+            echo "::error::No keep-alive secrets configured. Add SUPABASE_URL + SUPABASE_ANON_KEY (and/or CRON_SECRET) in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi

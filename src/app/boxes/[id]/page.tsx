@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Nav from "@/components/Nav";
+import Chevron from "@/components/Chevron";
 import PhotoGrid from "@/components/PhotoGrid";
 import { requireHousehold } from "@/lib/household";
 
@@ -25,18 +25,20 @@ export default async function BoxPage({ params }: { params: Promise<{ id: string
         <h1 className="mt-2">{box.label}</h1>
       </div>
       {box.photo_path && <PhotoGrid paths={[box.photo_path]} />}
-      <ul className="divide-y divide-line">
+      <ul>
         {items.map((i) => (
           <li key={i.id}>
-            <Link href={`/items/${i.id}`} className="block py-3">
-              <div className="font-medium">{i.name}</div>
-              <div className="muted">{[i.brand, i.model].filter(Boolean).join(" ")}</div>
+            <Link href={`/items/${i.id}`} className="list-row">
+              <span>
+                <span className="block font-medium">{i.name}</span>
+                <span className="muted">{[i.brand, i.model].filter(Boolean).join(" ")}</span>
+              </span>
+              <Chevron />
             </Link>
           </li>
         ))}
         {!items.length && <li className="py-3 muted">Nothing in this box yet.</li>}
       </ul>
-      <Nav />
     </main>
   );
 }

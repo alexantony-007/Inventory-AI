@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Nav from "@/components/Nav";
 import ItemForm from "@/components/ItemForm";
 import { requireHousehold } from "@/lib/household";
 
@@ -22,7 +21,7 @@ export default async function NewItem({
     <Link
       href={href}
       className={`flex-1 rounded-lg px-2 py-2 text-center text-sm ${
-        on ? "bg-ink font-medium text-paper" : "border border-line bg-surface"
+        on ? "bg-ink font-medium text-white" : "border border-line bg-white"
       }`}
     >
       {label}
@@ -55,7 +54,6 @@ export default async function NewItem({
         isAssembly={mode === "assembly"}
         isToolbox={mode === "toolbox"}
       />
-      <Nav />
     </main>
   );
 }
