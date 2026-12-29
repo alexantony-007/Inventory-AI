@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { readProduct } from "@/lib/claude";
+import { readPhotos } from "@/lib/claude";
 
 export const maxDuration = 60;
 
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const { images, categories, isBusiness } = await req.json();
   if (!images?.length) return NextResponse.json({ error: "No photos" }, { status: 400 });
   try {
-    return NextResponse.json(await readProduct(images.slice(0, 4), categories ?? [], !!isBusiness));
+    return NextResponse.json(await readPhotos(images.slice(0, 4), categories ?? [], !!isBusiness));
   } catch (e: any) {
     return NextResponse.json({ error: e.message ?? "Could not read the photos" }, { status: 500 });
   }
