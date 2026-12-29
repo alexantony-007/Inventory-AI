@@ -47,5 +47,6 @@ export const HOME_CATEGORIES = [
   "Clothing",
   "Toys and Games",
   "Documents",
+  "Books",
   "Other",
 ];

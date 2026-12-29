@@ -6,7 +6,23 @@ track assemblies like a custom PC, and get warranty alerts. Businesses can expor
 
 ## What it does
 
-- Reads products, model stickers and bills from photos (Claude)
+- One photo section: add the item, its sticker and the bill in any order. Claude works out which is which, reads the
+  model, serial number and printed specs, and fills in the bill details.
+- Online lookup: with the model number, Claude searches the web for the exact product and adds more specs and its
+  proper name. If it is not sure what the item is, it asks you ("Is this right?") instead of guessing silently.
+- Build an assembly from photos: for a custom PC, upload all the part boxes, serial labels and bills (or Amazon order
+  screenshots) at once. Claude works out which part is which, matches each bill line to its part, and fills in the
+  serial numbers, prices, purchase dates and warranty ends. You check the list, then save. Each part keeps its own photos
+  and the bill that paid for it.
+- Amazon screenshots: an order-page screenshot is read like a bill (shop, order date, price, order number) and kept as the
+  bill. A product-page screenshot is only used to fill in the name, model and specs.
+- Small photos: every photo is shrunk on the phone before it is uploaded, to about 50 KB for item photos, 80 KB for
+  stickers and 100 KB for bills (WebP where the phone supports it, otherwise JPEG).
+- Books: photograph shelves or stacks and every book is listed (title, author) and saved as its own item, with the shelf
+  photo kept once. Check the list before saving.
+- Dark theme: Settings has Same as phone, Light and Dark.
+- Background cleaning: the item photo's background is removed on the phone itself (nothing is uploaded), and the small
+  result is what gets stored
 - Boxes with unique QR codes, printed on A4 label sheets at a size you choose
 - "Which box is it in?" search
 - Assemblies with components, each with its own bill, date and specs. Tap any photo to enlarge.
@@ -66,6 +82,16 @@ Turn on the Google provider in Supabase under Authentication, Providers.
 Open your site in Chrome on Android or Safari on iPhone, then use Add to Home Screen (Android also shows an Install button
 in Settings). It opens full screen like an app, with a bottom bar, and shows an offline page when there is no internet.
 Only icons and built files are cached on the phone. Your inventory is never stored offline.
+
+## Photo reading, online lookup and background cleaning
+
+- **Web search must be switched on** for your Anthropic account (Anthropic Console, Privacy settings) for the online
+  lookup to work. Without it the app still reads the photos and tells you the lookup was not available.
+  To switch the lookup off completely, set `WEB_LOOKUP=off`. Each lookup costs a few cents.
+- **Background cleaning** runs in the browser using the small U2-Net model and ONNX Runtime (both in `public/`).
+  The first time, the phone downloads about 20 MB, then keeps it. If the item is not clear in the photo, the original
+  photo is kept. You can always tap "Use original photo".
+- See `THIRD_PARTY_NOTICES.md` for the licences of these two parts.
 
 ## Alerts
 

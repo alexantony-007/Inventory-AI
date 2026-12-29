@@ -3,6 +3,7 @@ import MembersPanel from "@/components/MembersPanel";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import PushToggle from "@/components/PushToggle";
 import InstallApp from "@/components/InstallApp";
+import ThemeToggle from "@/components/ThemeToggle";
 import HouseList from "@/components/HouseList";
 import { requireHousehold } from "@/lib/household";
 
@@ -20,6 +21,11 @@ export default async function Settings() {
       <section className="space-y-2">
         <h2>Your houses</h2>
         <HouseList households={households} activeId={householdId} canCreate={canCreate} />
+      </section>
+
+      <section className="space-y-2">
+        <h2>Appearance</h2>
+        <ThemeToggle />
       </section>
 
       <section className="space-y-2">

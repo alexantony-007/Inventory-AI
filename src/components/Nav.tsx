@@ -59,7 +59,7 @@ export default function Nav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="mx-auto flex max-w-xl items-stretch justify-around px-1">
         {tabs.map((t) => (
@@ -73,7 +73,7 @@ export default function Nav() {
             >
               <span
                 className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                  t.add ? "bg-ink text-white" : t.on ? "bg-tape" : ""
+                  t.add ? "bg-ink text-onink" : t.on ? "bg-tape text-[#1C2530]" : ""
                 }`}
               >
                 <svg

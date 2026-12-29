@@ -30,7 +30,9 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/manifest") ||
     path.startsWith("/sw.js") ||
     path.startsWith("/offline.html") ||
-    path.startsWith("/icons");
+    path.startsWith("/icons") ||
+    path.startsWith("/models") ||
+    path.startsWith("/ort");
 
   if (!data.user && !open) {
     const url = new URL("/login", req.url);

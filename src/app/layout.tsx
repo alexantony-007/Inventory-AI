@@ -22,7 +22,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1C2530",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F5F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1216" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -31,7 +34,15 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const shell = await getShell();
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');var d=t==='dark'||((t===null||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         {shell && <AppBar {...shell} />}
         {children}

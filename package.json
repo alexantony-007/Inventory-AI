@@ -10,7 +10,7 @@
   },
   "engines": { "node": ">=18.18.0" },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.47.0",
     "jspdf": "^2.5.2",

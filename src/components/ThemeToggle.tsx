@@ -1,65 +1,57 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark" | "system";
+type Mode = "system" | "light" | "dark";
 
-function applyTheme(theme: Theme) {
+function apply(mode: Mode) {
   const dark =
-    theme === "dark" ||
-    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#13181E" : "#1C2530");
 }
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("system");
+  const [mode, setMode] = useState<Mode>("system");
 
   useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    const initial: Theme = saved === "light" || saved === "dark" ? saved : "system";
-    setTheme(initial);
-
+    const saved = (localStorage.getItem("theme") as Mode | null) ?? "system";
+    setMode(saved);
+    // In System mode, follow the phone when it switches
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      const cur = localStorage.getItem("theme");
-      if (!cur || cur === "system") applyTheme("system");
+      if ((localStorage.getItem("theme") ?? "system") === "system") apply("system");
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  function choose(next: Theme) {
-    setTheme(next);
-    if (next === "system") localStorage.removeItem("theme");
-    else localStorage.setItem("theme", next);
-    applyTheme(next);
+  function pick(m: Mode) {
+    setMode(m);
+    localStorage.setItem("theme", m);
+    apply(m);
   }
 
-  const options: { value: Theme; label: string }[] = [
-    { value: "light", label: "Light" },
-    { value: "dark", label: "Dark" },
-    { value: "system", label: "System" },
+  const options: { m: Mode; label: string }[] = [
+    { m: "system", label: "Same as phone" },
+    { m: "light", label: "Light" },
+    { m: "dark", label: "Dark" },
   ];
 
   return (
-    <div className="flex gap-2" role="group" aria-label="Appearance">
-      {options.map((opt) => {
-        const active = theme === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => choose(opt.value)}
-            className={`flex-1 rounded-lg px-2 py-2.5 text-center text-sm ${
-              active ? "bg-ink font-medium text-paper" : "border border-line bg-surface"
-            }`}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
+    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-2">
+      {options.map((o) => (
+        <button
+          key={o.m}
+          type="button"
+          role="radio"
+          aria-checked={mode === o.m}
+          onClick={() => pick(o.m)}
+          className={`min-h-12 rounded-xl px-2 text-sm font-medium transition-transform active:scale-[0.98] ${
+            mode === o.m ? "bg-ink text-onink" : "border border-line bg-surface"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

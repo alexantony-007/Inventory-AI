@@ -1,6 +1,6 @@
 // Only public files are cached (icons and Next.js static files).
 // Pages and data are never cached, because they are private to the signed-in person.
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -39,7 +39,12 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Icons and built files: use the saved copy, and refresh it quietly.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/models/") ||
+    url.pathname.startsWith("/ort/")
+  ) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
