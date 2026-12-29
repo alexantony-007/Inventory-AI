@@ -4,6 +4,7 @@ import AppBar from "@/components/AppBar";
 import Nav from "@/components/Nav";
 import PwaRegister from "@/components/PwaRegister";
 import { getShell } from "@/lib/household";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: "Home Inventory",
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         {shell && <Nav />}
         <PwaRegister />
+        <SpeedInsights />
       </body>
     </html>
   );
