@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { uploadPhoto, shrinkImage, fileToDataUrl, compressToTarget, TARGET, BUILD_COPY } from "@/lib/storage";
 import { CURRENCIES } from "@/lib/constants";
+import PhotoPicker from "./PhotoPicker";
 import PicThumb, { type Pic } from "./PicThumb";
 
 type Opt = { id: string; label: string };
@@ -41,6 +42,8 @@ export default function AssemblyBuilder(props: {
   categories: Opt[];
   boxes: Opt[];
   spaceId: string | null;
+  initialFiles?: File[];
+  autoRead?: boolean;
 }) {
   const [pics, setPics] = useState<Pic[]>([]);
   const [readFiles, setReadFiles] = useState<File[]>([]);
@@ -51,7 +54,7 @@ export default function AssemblyBuilder(props: {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState("");
   const [comps, setComps] = useState<Comp[]>([]);
-  const [buildName, setBuildName] = useState("Custom PC");
+  const [buildName, setBuildName] = useState("");
   const [categoryId, setCategoryId] = useState(
     props.categories.find((c) => c.label === "Computer Equipment" || c.label === "Computers")?.id ?? ""
   );
@@ -74,11 +77,21 @@ export default function AssemblyBuilder(props: {
     setDone(false);
   }
 
-  async function readBuild() {
-    if (!pics.length) return;
+  useEffect(() => {
+    if (props.initialFiles?.length) {
+      const list = props.initialFiles.map((file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false }));
+      setPics(list);
+      if (props.autoRead) void readBuild(list);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function readBuild(list?: Pic[]) {
+    const current = list ?? pics;
+    if (!current.length) return;
     setBusy("Getting the photos ready...");
     try {
-      const files = pics.map((p) => p.file);
+      const files = current.map((p) => p.file);
       const urls: string[] = [];
       for (const f of files) urls.push(await fileToDataUrl(await shrinkImage(f, BUILD_COPY)));
 
@@ -278,24 +291,13 @@ export default function AssemblyBuilder(props: {
         </p>
         <input
           className="input"
-          placeholder="Name of the build"
+          placeholder="Name of the assembled item, for example Custom PC"
           value={buildName}
           onChange={(e) => setBuildName(e.target.value)}
         />
         {!done && (
           <>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => {
-                const picked = Array.from(e.target.files ?? []).map(
-                  (file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false })
-                );
-                setPics((prev) => [...prev, ...picked]);
-                e.target.value = "";
-              }}
-            />
+            <PhotoPicker onFiles={(files) => setPics((prev) => [...prev, ...files.map((file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false }))])} />
             {pics.length > 0 && (
               <>
                 <p className="muted">
@@ -318,7 +320,7 @@ export default function AssemblyBuilder(props: {
                 </div>
               </>
             )}
-            <button type="button" onClick={readBuild} disabled={!pics.length || !!busy} className="btn-primary">
+            <button type="button" onClick={() => readBuild()} disabled={!pics.length || !!busy} className="btn-primary">
               Read photos and build the list
             </button>
           </>

@@ -1,75 +1,86 @@
 # Home Inventory
 
-A phone-first inventory app. Photograph an item and its model sticker to fill in the details,
-keep items in numbered boxes with printable QR labels, store bills for warranty claims,
-track assemblies like a custom PC, and get warranty alerts. Businesses can export their assets to ERPNext.
+A phone-first inventory app. Photograph things and the details are filled in for you. Keep them in boxes with QR labels,
+store the bills, and get a warning before a warranty ends. Home or business. Free to run.
 
 ## What it does
 
-- One photo section: add the item, its sticker and the bill in any order. Claude works out which is which, reads the
-  model, serial number and printed specs, and fills in the bill details.
-- Online lookup: with the model number, Claude searches the web for the exact product and adds more specs and its
-  proper name. If it is not sure what the item is, it asks you ("Is this right?") instead of guessing silently.
-- Build an assembly from photos: for a custom PC, upload all the part boxes, serial labels and bills (or Amazon order
-  screenshots) at once. Claude works out which part is which, matches each bill line to its part, and fills in the
-  serial numbers, prices, purchase dates and warranty ends. You check the list, then save. Each part keeps its own photos
-  and the bill that paid for it.
-- Amazon screenshots: an order-page screenshot is read like a bill (shop, order date, price, order number) and kept as the
-  bill. A product-page screenshot is only used to fill in the name, model and specs.
-- Small photos: every photo is shrunk on the phone before it is uploaded, to about 50 KB for item photos, 80 KB for
-  stickers and 100 KB for bills (WebP where the phone supports it, otherwise JPEG).
-- Books: photograph shelves or stacks and every book is listed (title, author) and saved as its own item, with the shelf
-  photo kept once. Check the list before saving.
-- Dark theme: Settings has Same as phone, Light and Dark.
-- Background cleaning: the item photo's background is removed on the phone itself (nothing is uploaded), and the small
-  result is what gets stored
-- Boxes with unique QR codes, printed on A4 label sheets at a size you choose
-- "Which box is it in?" search
-- Assemblies with components, each with its own bill, date and specs. Tap any photo to enlarge.
-- Toolboxes: photograph wrench and socket sets laid out, and each tool is listed and saved as its own item
-  (for example "13 mm combination wrench"), so a single broken tool is easy to replace.
-- Small photo storage: Claude reads a sharp copy, but only a smaller copy (about 100 to 200 KB) is kept
-- Warranty alerts by email and phone notification
-- Many households. One person can own several houses (a home, a beach house, a workshop) and switch between them from the top bar. Each house has its own owner and sub-accounts. Members add items, only the owner edits or deletes.
-- Home or business households. Business households get asset tags, supplier names and an ERPNext 16 Excel export.
-- Value report with PDF export
-- Currency can be changed per item. The language is chosen once at setup (screens are English for now).
+- **One Add button.** Add photos of anything. If it is one item, its sticker and bill are read and filled in. If a photo
+  shows several things, you are asked once: *separate items* (books, tools, five Wi-Fi access points) or *parts of one
+  assembled item* (a custom PC).
+- **Reads stickers and bills.** Brand, model, serial number and specs from the label. Date, price and warranty from the
+  bill or an Amazon order screenshot. A product-page screenshot fills in the name and specs.
+- **Looks up more online.** With the model number, Claude searches the web for the exact product. If it is not sure what
+  the item is, it asks you instead of guessing.
+- **Boxes and QR labels.** Print A4 label sheets at the size you choose. Scan a label to see what is inside. The owner
+  can rename a box, move several items to another box at once, or delete a box (its items are kept).
+- **Warranty alerts** by email and phone notification.
+- **Clean photos, small files.** The item's background is removed on the phone, and every photo is shrunk before upload
+  (about 50 KB for items, 80 KB for stickers, 100 KB for bills).
+- **Several houses** in one login, each with an owner and sub-accounts. Members add items. Only the owner edits or deletes.
+- **Home or business.** Business houses get asset tags, suppliers and an ERPNext 16 Excel export.
+- **Installable on a phone** (PWA), with a dark theme.
 
 ## Install in about 10 minutes
 
 You need free accounts on GitHub, Vercel and Supabase, plus a Claude API key from console.anthropic.com.
-Photo reading uses your own key, so you pay only for the photos you read, a few cents each.
 
-1. Create a Supabase project. Open the SQL Editor, paste all of `supabase/schema.sql`, and run it.
+1. Create a Supabase project. In the SQL Editor, paste all of `supabase/schema.sql` and run it.
 2. In Supabase Storage, create a **private** bucket named `photos`.
-3. Click the button below. Vercel copies the project into your account and asks for your keys.
+3. Click the button. Vercel copies the project into your account and asks for the values below.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR-USERNAME/home-inventory&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,ANTHROPIC_API_KEY,CRON_SECRET,NEXT_PUBLIC_SITE_URL&envDescription=Keys%20needed%20to%20run%20the%20app&envLink=https://github.com/YOUR-USERNAME/home-inventory%23keys)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR-USERNAME/home-inventory&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,ANTHROPIC_API_KEY,CRON_SECRET,NEXT_PUBLIC_SITE_URL,ADMIN_EMAIL,SHOW_LANDING_PAGE&envDescription=ADMIN_EMAIL%20is%20your%20email%3A%20new%20people%20need%20your%20approval.%20SHOW_LANDING_PAGE%20is%20true%20or%20false.&envLink=https://github.com/YOUR-USERNAME/home-inventory%23settings)
 
-4. In Supabase, open Authentication, then URL Configuration. Add your Vercel address as the Site URL and as an allowed redirect.
-5. Open your site, create an account and set up your household.
+4. In Supabase, open Authentication, then URL Configuration. Add your Vercel address as the Site URL and a redirect.
+5. Open your site, create an account (the admin email is let in automatically) and set up your house.
 
-Replace `YOUR-USERNAME` in the button link with your GitHub username.
+Replace `YOUR-USERNAME` in the button link with your GitHub username. Already installed an older version? Run
+`supabase/migrations/002_access_and_keys.sql` once in the Supabase SQL Editor. Nothing else changes.
 
-## Keys
+## Settings
 
-| Name | Where to get it |
+Set these in Vercel under Settings, Environment Variables.
+
+| Name | What it is |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase, Project Settings, API |
-| `ANTHROPIC_API_KEY` | console.anthropic.com |
-| `CRON_SECRET` | Any long random text |
-| `NEXT_PUBLIC_SITE_URL` | Your Vercel address, for example `https://my-inventory.vercel.app` |
-| `RESEND_API_KEY` (optional) | resend.com, for email alerts |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (optional) | Run `npx web-push generate-vapid-keys`, for phone alerts |
-| `ANTHROPIC_MODEL` (optional) | Overrides the Claude model used to read photos |
+| `ANTHROPIC_API_KEY` | Claude key used when a house has not added its own (see below) |
+| `CRON_SECRET` | Any long random text. Protects the warranty alert job |
+| `NEXT_PUBLIC_SITE_URL` | Your site address, for example `https://my-inventory.vercel.app` |
+| `ADMIN_EMAIL` | **Your email.** Turns on approval: new people can only use the site after you approve them |
+| `REQUIRE_APPROVAL` | Optional. `false` switches approval off even if `ADMIN_EMAIL` is set |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Needed to send approval and alert emails. See below |
+| `SHOW_LANDING_PAGE` | `false` hides the public front page. Visitors then go straight to the login |
+| `NEXT_PUBLIC_GITHUB_URL` | Optional. Shows a "Get the code" link on the front page |
+| `REQUIRE_OWN_KEY` | Optional. `true` makes every house add its own Claude key |
+| `KEY_ENCRYPTION_SECRET` | Optional. Secret used to encrypt saved Claude keys. Defaults to your service role key |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional, for phone alerts: `npx web-push generate-vapid-keys` |
+| `WEB_LOOKUP` | `off` switches the online spec lookup off |
+| `ANTHROPIC_MODEL` | Optional. Overrides the Claude model |
 
-Never commit real keys. `.env.local` is already ignored by git.
+## Approving people
+
+When `ADMIN_EMAIL` is set, anyone new has to ask for access. You get an email with Approve and Deny links, and the same
+requests are listed in Settings, Admin, Access requests.
+
+- A request that is not approved within **24 hours expires**, and the person has to ask again. Nobody gets in by waiting.
+- People who already had an account before approval was switched on keep their access.
+- The email goes to **your** `ADMIN_EMAIL`. If you install your own copy, requests go to the email you enter, never to anyone else's.
+- Approval emails use Resend. Add your domain in Resend, then set `EMAIL_FROM` to an address on it, for example
+  `Home Inventory <noreply@yourdomain.com>`. With the test sender `onboarding@resend.dev`, Resend only delivers to your own
+  Resend account email.
+
+## Using your own Claude key
+
+In Settings, Claude API key, the owner of a house can add a personal key. It is checked, stored encrypted, and used for
+that house's photo reading instead of the site's key, so the usage is billed to that key. Set `REQUIRE_OWN_KEY=true` if
+you do not want to pay for other people's usage at all.
 
 ## Run it on your computer
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the keys
+cp .env.example .env.local   # then fill in the values
 npm run dev
 ```
 
@@ -77,47 +88,27 @@ npm run dev
 
 Turn on the Google provider in Supabase under Authentication, Providers.
 
-## Install it on your phone (PWA)
+## Alerts and keeping Supabase awake
 
-Open your site in Chrome on Android or Safari on iPhone, then use Add to Home Screen (Android also shows an Install button
-in Settings). It opens full screen like an app, with a bottom bar, and shows an offline page when there is no internet.
-Only icons and built files are cached on the phone. Your inventory is never stored offline.
+A daily job checks for warranties ending in 30, 7 and 1 days and sends an email and a phone notification. A separate daily
+job (`/api/keepalive`, no secret needed) reads from the database once a day so the free Supabase project is never paused.
+On iPhone, add the site to the Home Screen before turning on phone alerts.
 
 ## Photo reading, online lookup and background cleaning
 
-- **Web search must be switched on** for your Anthropic account (Anthropic Console, Privacy settings) for the online
-  lookup to work. Without it the app still reads the photos and tells you the lookup was not available.
-  To switch the lookup off completely, set `WEB_LOOKUP=off`. Each lookup costs a few cents.
-- **Background cleaning** runs in the browser using the small U2-Net model and ONNX Runtime (both in `public/`).
-  The first time, the phone downloads about 20 MB, then keeps it. If the item is not clear in the photo, the original
-  photo is kept. You can always tap "Use original photo".
-- See `THIRD_PARTY_NOTICES.md` for the licences of these two parts.
-
-## Alerts
-
-A separate daily job (`/api/keepalive`) reads from the database once a day so the free Supabase project is never paused,
-and it needs no secret. Check it in Vercel under Settings, Cron Jobs.
-
-The warranty alert job (`/api/cron/daily`, needs `CRON_SECRET`) checks for warranties ending in 30, 7 and 1 days and sends an email and a phone notification
-to everyone in that household. The same job reads from the database once a day, so the free Supabase project is never
-paused for being idle. On iPhone, add the site to the Home Screen before turning on phone alerts.
-Without a verified domain, Resend only delivers email to your own address.
+- **Web search must be switched on** for your Anthropic account for the online lookup to work. Without it the app still
+  reads the photos and says the lookup was not available. Each lookup costs a few cents.
+- **Background cleaning** runs in the browser (U2-Net and ONNX Runtime, both in `public/`). The first time, the phone
+  downloads about 20 MB, then keeps it. If the item is not clear, the original photo is kept.
+- See `THIRD_PARTY_NOTICES.md` for licences.
 
 ## ERPNext export
 
-Tick **This is a business** when setting up. Edit the category lists in `src/lib/constants.ts` to match your ERPNext
-asset categories. The owner can then download an Excel file from Settings with four sheets:
-
-1. **1 Items**: fixed-asset items. Import this first (Data Import, doctype Item).
-2. **2 Assets**: the assets. Import this second (Data Import, doctype Asset).
-3. **Missing categories**: categories not in ERPNext yet. Create these before importing.
-4. **Warnings**: items missing a purchase date or price, or priced in another currency.
-
-A toolbox that is priced as a whole is exported as one asset, and its individual tools stay in the app.
-A custom PC (parts priced separately) is exported part by part.
-
-Column names, the item group, the unit and the default location are listed at the top of
-`src/app/api/export/erpnext/route.ts`. Compare them with the template ERPNext gives you under Data Import, Download Template.
+Tick **This is a business** when setting up. Edit the category lists in `src/lib/constants.ts` to match your ERPNext asset
+categories. The owner can then download an Excel file from Settings with four sheets: Items (import first), Assets
+(import second), Missing categories (create these in ERPNext first) and Warnings. Column names, item group, unit and
+default location are at the top of `src/app/api/export/erpnext/route.ts`. Compare them with ERPNext's own template under
+Data Import, Download Template.
 
 ## Licence
 

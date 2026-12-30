@@ -178,3 +178,26 @@ create policy photos_add on storage.objects for insert
 
 create policy photos_remove on storage.objects for delete
   using (bucket_id = 'photos' and is_owner(((storage.foldername(name))[1])::uuid));
+
+-- ---------- Added later: own API key and access requests ----------
+-- A household's own Claude API key, stored encrypted. Only the server can read it.
+create table if not exists household_secrets (
+  household_id uuid primary key references households(id) on delete cascade,
+  anthropic_key_enc text not null,
+  key_last4 text,
+  updated_at timestamptz not null default now()
+);
+alter table household_secrets enable row level security;
+
+-- Requests to use this site. Only the server can read or change them.
+create table if not exists access_requests (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
+  note text,
+  status text not null default 'pending' check (status in ('pending','approved','denied')),
+  token text not null unique,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  decided_at timestamptz
+);
+alter table access_requests enable row level security;

@@ -1,21 +1,11 @@
-import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase/server";
+import { aiRoute } from "@/lib/aikey";
 import { readPhotos } from "@/lib/claude";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-  if (!process.env.ANTHROPIC_API_KEY)
-    return NextResponse.json({ error: "ANTHROPIC_API_KEY is not set on the server" }, { status: 500 });
-
-  const { images, categories, isBusiness } = await req.json();
-  if (!images?.length) return NextResponse.json({ error: "No photos" }, { status: 400 });
-  try {
-    return NextResponse.json(await readPhotos(images.slice(0, 6), categories ?? [], !!isBusiness));
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? "Could not read the photos" }, { status: 500 });
-  }
+  return aiRoute(req, async (b) => {
+    if (!b.images?.length) throw new Error("No photos");
+    return readPhotos(b.images.slice(0, 6), b.categories ?? [], !!b.isBusiness);
+  });
 }

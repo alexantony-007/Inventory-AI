@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { supabaseServer } from "./supabase/server";
+import { getAccess } from "./access";
 
 export const ACTIVE_COOKIE = "active_household";
 export const ACTIVE_COOKIE_OPTIONS = {
@@ -44,6 +45,8 @@ export async function requireHousehold() {
   if (!auth.user) redirect("/login");
 
   const all = await getMemberships(supabase, auth.user.id);
+  const access = await getAccess(auth.user, all.length > 0);
+  if (!access.allowed) redirect("/pending");
   const member = await pickActive(all);
   if (!member) redirect("/setup");
 

@@ -5,6 +5,8 @@ import PushToggle from "@/components/PushToggle";
 import InstallApp from "@/components/InstallApp";
 import ThemeToggle from "@/components/ThemeToggle";
 import HouseList from "@/components/HouseList";
+import AiKeyPanel from "@/components/AiKeyPanel";
+import { isAdmin } from "@/lib/access";
 import { requireHousehold } from "@/lib/household";
 
 export default async function Settings() {
@@ -44,6 +46,20 @@ export default async function Settings() {
           </a>
         )}
       </section>
+
+      <section className="space-y-2">
+        <h2>Claude API key</h2>
+        <AiKeyPanel />
+      </section>
+
+      {isAdmin(user) && (
+        <section className="space-y-2">
+          <h2>Admin</h2>
+          <Link href="/admin/access" className="btn-outline">
+            Access requests
+          </Link>
+        </section>
+      )}
 
       <section className="space-y-2">
         <h2>Alerts</h2>

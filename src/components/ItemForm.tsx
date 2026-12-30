@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import {
   uploadPhoto,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/storage";
 import { CURRENCIES } from "@/lib/constants";
 import { removeBackground } from "@/lib/bgremove";
+import PhotoPicker from "./PhotoPicker";
 import PicThumb, { type Pic, type Kind } from "./PicThumb";
 
 type Opt = { id: string; label: string };
@@ -32,6 +33,8 @@ export default function ItemForm(props: {
   isAssembly?: boolean;
   isToolbox?: boolean;
   redirectTo?: string;
+  initialFiles?: File[];
+  autoRead?: boolean;
 }) {
   const [photos, setPhotos] = useState<Pic[]>([]);
   const [billFile, setBillFile] = useState<File | null>(null);
@@ -67,6 +70,15 @@ export default function ItemForm(props: {
   const [bill, setBill] = useState<any>(null);
   const [newBox, setNewBox] = useState("");
 
+  useEffect(() => {
+    if (props.initialFiles?.length) {
+      const list = props.initialFiles.map((file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false }));
+      setPhotos(list);
+      if (props.autoRead) void readPhotos(list);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }));
 
   // After reading a sticker, highlight what the sticker could not give us.
@@ -88,8 +100,9 @@ export default function ItemForm(props: {
   let stepNo = 0;
   const step = () => ++stepNo;
 
-  async function readPhotos() {
-    if (!photos.length) return;
+  async function readPhotos(list?: Pic[]) {
+    const current = list ?? photos;
+    if (!current.length) return;
     setBusy("Reading photos...");
     setWebNote("");
     try {
@@ -97,9 +110,9 @@ export default function ItemForm(props: {
         // Read the photos in batches of 4 so each request stays small
         const found: Tool[] = [];
         let boxName: string | null = null;
-        for (let i = 0; i < photos.length; i += 4) {
-          setBusy(`Reading tools, photos ${i + 1} to ${Math.min(i + 4, photos.length)} of ${photos.length}...`);
-          const batch = photos.slice(i, i + 4).map((p) => p.file);
+        for (let i = 0; i < current.length; i += 4) {
+          setBusy(`Reading tools, photos ${i + 1} to ${Math.min(i + 4, current.length)} of ${current.length}...`);
+          const batch = current.slice(i, i + 4).map((p) => p.file);
           const images = await Promise.all(
             batch.map(async (p) => fileToDataUrl(await shrinkImage(p, TOOL_AI_COPY)))
           );
@@ -126,7 +139,7 @@ export default function ItemForm(props: {
         if (boxName) setF((p: any) => (p.name ? p : { ...p, name: boxName }));
       } else {
         // Up to 6 photos are read together. Claude says which is the item, the sticker or the bill.
-        const sent = photos.slice(0, 6);
+        const sent = current.slice(0, 6);
         const images = await Promise.all(sent.map(async (p) => fileToDataUrl(await shrinkImage(p.file, READ_COPY))));
         const res = await fetch("/api/read-photos", {
           method: "POST",
@@ -440,18 +453,7 @@ export default function ItemForm(props: {
             best. Add as many photos as you need, one after another.
           </p>
         )}
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(e) => {
-            const picked = Array.from(e.target.files ?? []).map(
-              (file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false })
-            );
-            setPhotos((prev) => [...prev, ...picked]);
-            e.target.value = "";
-          }}
-        />
+        <PhotoPicker onFiles={(files) => setPhotos((prev) => [...prev, ...files.map((file): Pic => ({ id: newId(), file, kind: "", useCutout: false, cleaning: false }))])} />
         {photos.length > 0 && (
           <p className="muted">
             {photos.length} photo{photos.length === 1 ? "" : "s"} added.{" "}
@@ -481,9 +483,10 @@ export default function ItemForm(props: {
             Add the item, its sticker, the bill or a screenshot of an order or product page, in any order. I will work out which is which. Tap a label to change it.
           </p>
         )}
+        {billFile && <p className="muted">A bill photo was found and is attached.</p>}
         <button
           type="button"
-          onClick={readPhotos}
+          onClick={() => readPhotos()}
           disabled={!photos.length || !!busy}
           className="btn-primary"
         >
@@ -533,26 +536,6 @@ export default function ItemForm(props: {
         </section>
       )}
 
-      <section className="card space-y-3">
-        <h2>
-          {step()}. {props.isToolbox ? "Photo of the toolbox bill (optional)" : "Bill (optional, if it was not in the photos above)"}
-        </h2>
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={(e) => setBillFile(e.target.files?.[0] ?? null)}
-        />
-        {billFile && <p className="muted">A bill photo is attached.</p>}
-        <button
-          type="button"
-          onClick={readBillPhoto}
-          disabled={!billFile || !!busy}
-          className="btn-primary"
-        >
-          Read bill
-        </button>
-      </section>
 
       {busy && <p className="muted">{busy}</p>}
 

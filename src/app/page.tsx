@@ -1,8 +1,21 @@
 import Link from "next/link";
 import Chevron from "@/components/Chevron";
+import Landing from "@/components/Landing";
 import { requireHousehold } from "@/lib/household";
+import { supabaseServer } from "@/lib/supabase/server";
+import { approvalConfig } from "@/lib/access-rules";
 
 export default async function Dashboard() {
+  // Visitors who are not signed in see the public page, unless the owner switched it off
+  const visitor = await (await supabaseServer()).auth.getUser();
+  if (!visitor.data.user) {
+    return (
+      <Landing
+        approvalRequired={approvalConfig().required}
+        githubUrl={process.env.NEXT_PUBLIC_GITHUB_URL || null}
+      />
+    );
+  }
   const { supabase, user, role, householdId } = await requireHousehold();
 
   let recent = supabase
@@ -50,14 +63,9 @@ export default async function Dashboard() {
         <button className="btn-primary !w-auto">Search</button>
       </form>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/items/new" className="btn-primary">
-          Add item
-        </Link>
-        <Link href="/items/new?toolbox=1" className="btn-outline">
-          Add toolbox
-        </Link>
-      </div>
+      <Link href="/items/new" className="btn-primary">
+        Add something
+      </Link>
 
       <section id="expiring" className="space-y-1">
         <h2>Warranties ending in 60 days</h2>
@@ -100,7 +108,7 @@ export default async function Dashboard() {
             ))}
           </ul>
         ) : (
-          <p className="muted">Nothing here yet. Tap Add item to start.</p>
+          <p className="muted">Nothing here yet. Tap Add something to start.</p>
         )}
       </section>
     </main>

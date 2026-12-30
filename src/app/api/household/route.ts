@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
 import { ACTIVE_COOKIE, ACTIVE_COOKIE_OPTIONS } from "@/lib/household";
+import { getAccess } from "@/lib/access";
 import {
   ERPNEXT_EXISTING_CATEGORIES,
   ERPNEXT_NEW_CATEGORIES,
@@ -16,6 +17,13 @@ export async function POST(req: Request) {
   if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 
   const admin = supabaseAdmin();
+
+  const { count: memberCount } = await admin
+    .from("members")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", auth.user.id);
+  const access = await getAccess(auth.user, (memberCount ?? 0) > 0);
+  if (!access.allowed) return NextResponse.json({ error: "Your access has not been approved yet." }, { status: 403 });
 
   // A person can own many houses. A sub-account (member only) cannot create new ones.
   const { data: mine } = await admin.from("members").select("role").eq("user_id", auth.user.id);

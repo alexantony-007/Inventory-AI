@@ -45,6 +45,7 @@ export default function Login() {
         <span className="label-tag">Box 1</span>
         <h1 className="mt-2">Home Inventory</h1>
         <p className="muted">Know what you own, where it is, and when the warranty ends.</p>
+        <p className="muted">Some sites need the admin to approve new accounts.</p>
       </div>
       <form onSubmit={submit} className="space-y-3">
         <input

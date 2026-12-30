@@ -27,6 +27,7 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/auth") ||
     path.startsWith("/api/cron") ||
     path.startsWith("/api/keepalive") ||
+    path.startsWith("/api/access/decide") ||
     path.startsWith("/manifest") ||
     path.startsWith("/sw.js") ||
     path.startsWith("/offline.html") ||
@@ -34,7 +35,10 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/models") ||
     path.startsWith("/ort");
 
-  if (!data.user && !open) {
+  // The public landing page is shown to signed-out visitors unless SHOW_LANDING_PAGE=false
+  const landing = path === "/" && (process.env.SHOW_LANDING_PAGE ?? "").toLowerCase() !== "false";
+
+  if (!data.user && !open && !landing) {
     const url = new URL("/login", req.url);
     url.searchParams.set("next", path + req.nextUrl.search);
     return NextResponse.redirect(url);

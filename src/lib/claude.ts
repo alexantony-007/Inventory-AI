@@ -1,9 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 
+// The key for the current request. Set by aiRoute() in aikey.ts, so each house can use its own key.
+export const keyStore = new AsyncLocalStorage<string>();
+
 function client() {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
+  return new Anthropic({ apiKey: keyStore.getStore() ?? process.env.ANTHROPIC_API_KEY! });
 }
 
 function imageBlock(dataUrl: string) {
@@ -242,6 +246,60 @@ Return ONLY a JSON object:
   "notes": string or null
 }`;
   return ask([{ type: "text", text: prompt }], 6000);
+}
+
+// Quick first look at the photos: is it one item, or several? Cheap, and it decides which screen comes next.
+export async function triage(images: string[]) {
+  const prompt = `You are looking at ${images.length} photo${images.length === 1 ? "" : "s"} for an inventory app.
+Estimate how many DIFFERENT physical items are shown across all the photos.
+Photos of the same item from different angles, its sticker or label, its box, its bill, or an online order or product page for it all count as ONE item.
+
+Return ONLY a JSON object:
+{
+  "distinct_items": number (your best estimate; use 1 if it is plausibly a single item),
+  "likely": "separate" or "assembled" or null,
+  "summary": "one short sentence for the person, for example: I can see 5 similar Wi-Fi access points lined up."
+}
+
+"assembled" means the items are different kinds of parts that together make one thing (for example the motherboard, graphics card and memory of one computer).
+"separate" means independent things, or many of the same kind (books, tools, devices).
+Use null for "likely" when there is only one item.`;
+  return ask([...images.map(imageBlock), { type: "text", text: prompt }], 400);
+}
+
+// Reads several separate items that are lined up or shelved together: books, tools, access points, and so on.
+// "start" is the number of the first photo in this batch, so photo numbers stay the same across batches.
+export async function readMany(images: string[], start: number, categories: string[]) {
+  const end = start + images.length - 1;
+  const prompt = `You are looking at ${images.length} photo${images.length === 1 ? "" : "s"} showing several separate items together, for example books on a shelf, tools laid out, or devices lined up with their labels facing the camera. The photos are numbered ${start} to ${end}, in the order shown. They can be dark or blurry.
+List every item you can identify, one entry per physical item, from left to right and top to bottom.
+
+Return ONLY a JSON object:
+{
+  "category": "the best match from this list: ${categories.join(" | ")}. If none fits, a short new category name",
+  "group_name": "what these items are, for example Wi-Fi access points" or null,
+  "items": [
+    {
+      "name": "short name: brand and model for a product, the title for a book, size and type for a tool, for example 13 mm combination wrench",
+      "brand": "the brand, or the author for a book" or null,
+      "model": string or null,
+      "serial_number": string or null,
+      "serial_uncertain": true if any character of the serial number is hard to read, otherwise false,
+      "specs": { "key": "value" },
+      "uncertain": true if any part of the name was hard to read, otherwise false,
+      "photo_index": number
+    }
+  ],
+  "unreadable_count": number of items you can see but cannot identify
+}
+
+Rules:
+- Only use what is printed or clearly visible. Never invent a serial number, model, title or size.
+- Copy serial numbers exactly as printed. If a character is unclear, give your best reading and set serial_uncertain to true.
+- If two items look identical and have no readable text that tells them apart, still list both.
+- If photos overlap, list an item only once.
+- Do not list the shelf, table or box itself.`;
+  return ask([...images.map(imageBlock), { type: "text", text: prompt }], 8000);
 }
 
 // Reads books from photos of shelves, stacks or covers. Each book becomes its own entry.

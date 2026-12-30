@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BoxItems from "@/components/BoxItems";
 import Chevron from "@/components/Chevron";
 import PhotoGrid from "@/components/PhotoGrid";
 import { requireHousehold } from "@/lib/household";
 
 export default async function BoxPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireHousehold();
+  const { supabase, role, householdId } = await requireHousehold();
 
   const { data: box } = await supabase.from("boxes").select("*").eq("id", id).maybeSingle();
   if (!box) notFound();
@@ -17,6 +18,22 @@ export default async function BoxPage({ params }: { params: Promise<{ id: string
     .eq("box_id", id)
     .order("name");
   const items: any[] = data ?? [];
+
+  // Only the owner can rename, move or delete. Members can look.
+  if (role === "owner") {
+    const { data: others } = await supabase
+      .from("boxes")
+      .select("id, label")
+      .eq("household_id", householdId)
+      .neq("id", id)
+      .order("label");
+    return (
+      <main className="page">
+        {box.photo_path && <PhotoGrid paths={[box.photo_path]} />}
+        <BoxItems box={{ id: box.id, label: box.label }} items={items} otherBoxes={others ?? []} />
+      </main>
+    );
+  }
 
   return (
     <main className="page">
@@ -39,6 +56,7 @@ export default async function BoxPage({ params }: { params: Promise<{ id: string
         ))}
         {!items.length && <li className="py-3 muted">Nothing in this box yet.</li>}
       </ul>
+      <p className="muted">Only the owner can rename, move or delete boxes.</p>
     </main>
   );
 }
