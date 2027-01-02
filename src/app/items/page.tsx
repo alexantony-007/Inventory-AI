@@ -11,6 +11,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     .select("id, name, brand, model, boxes(label)")
     .eq("household_id", householdId)
     .is("parent_id", null)
+    .is("specs->wardrobe", null)
     .order("name");
 
   const needle = (q ?? "").toLowerCase();

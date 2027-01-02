@@ -15,6 +15,10 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
     .maybeSingle();
   const item: any = data;
   if (!item) notFound();
+  if (item.specs?.wardrobe?.owner_id) {
+    const { data: person } = await supabase.from("people").select("name").eq("id", item.specs.wardrobe.owner_id).maybeSingle();
+    item.owner_name = person?.name ?? null;
+  }
 
   const { data: partsData } = await supabase
     .from("items")

@@ -29,14 +29,33 @@ export default function ItemDetails({ item }: { item: any }) {
         )}
       </div>
 
-      {Object.keys(item.specs ?? {}).length > 0 && (
+      {item.specs?.wardrobe && (
+        <div className="space-y-1 rounded-lg border border-line p-3 text-sm">
+          <div className="font-medium">Wardrobe</div>
+          {item.owner_name && <div>For: {item.owner_name}</div>}
+          <div>Type: {item.specs.wardrobe.type}</div>
+          {item.specs.wardrobe.colors?.length > 0 && <div>Colours: {item.specs.wardrobe.colors.join(", ")}</div>}
+          <div>Pattern: {item.specs.wardrobe.pattern}</div>
+          <div>Formality: {item.specs.wardrobe.formality} of 5</div>
+        </div>
+      )}
+
+      {typeof item.specs?.["User manual"] === "string" && /^https:\/\//.test(item.specs["User manual"]) && (
+        <a href={item.specs["User manual"]} target="_blank" rel="noreferrer" className="btn-outline">
+          Open the user manual (PDF)
+        </a>
+      )}
+
+      {Object.keys(item.specs ?? {}).filter((k) => k !== "wardrobe" && k !== "User manual").length > 0 && (
         <div className="space-y-1 rounded-lg border border-line p-3 text-sm">
           <div className="font-medium">Specifications</div>
-          {Object.entries(item.specs).map(([k, v]) => (
-            <div key={k}>
-              {k}: {String(v)}
-            </div>
-          ))}
+          {Object.entries(item.specs)
+            .filter(([k]) => k !== "wardrobe" && k !== "User manual")
+            .map(([k, v]) => (
+              <div key={k}>
+                {k}: {String(v)}
+              </div>
+            ))}
         </div>
       )}
 

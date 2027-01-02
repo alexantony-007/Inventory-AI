@@ -40,14 +40,15 @@ function getSession(): Promise<any> {
 
 const PAPER = [244, 245, 242]; // the app's background colour
 
-export async function removeBackground(file: File, max = 1200, quality = 0.7): Promise<File> {
+// Finds the item in a photo. Returns the photo (at working size) and a mask: 255 is the item, 0 is background.
+export async function segmentFile(file: File | Blob, max = 1200) {
   const ort = await loadOrt();
   const session = await getSession();
 
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const W = Math.round(bitmap.width * scale);
-  const H = Math.round(bitmap.height * scale);
+  const W = Math.max(1, Math.round(bitmap.width * scale));
+  const H = Math.max(1, Math.round(bitmap.height * scale));
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -104,7 +105,7 @@ export async function removeBackground(file: File, max = 1200, quality = 0.7): P
     mimg.data[i * 4 + 3] = 255;
   }
   coverage /= S * S;
-  // If almost nothing, or almost everything, was found, the cut would look wrong. Keep the original.
+  // If almost nothing, or almost everything, was found, the cut would look wrong.
   if (coverage < 0.03 || coverage > 0.97) throw new Error("No clear item found");
   mctx.putImageData(mimg, 0, 0);
 
@@ -116,10 +117,18 @@ export async function removeBackground(file: File, max = 1200, quality = 0.7): P
   bctx.drawImage(maskSmall, 0, 0, W, H);
   const md = bctx.getImageData(0, 0, W, H).data;
 
+  const alpha = new Uint8ClampedArray(W * H);
+  for (let i = 0; i < W * H; i++) alpha[i] = md[i * 4];
+  return { W, H, canvas, ctx, alpha };
+}
+
+// Replaces the background with the app's paper colour and returns a small JPEG.
+export async function removeBackground(file: File, max = 1200, quality = 0.7): Promise<File> {
+  const { W, H, canvas, ctx, alpha } = await segmentFile(file, max);
   const fg = ctx.getImageData(0, 0, W, H);
   const d = fg.data;
   for (let i = 0; i < W * H; i++) {
-    const a = md[i * 4] / 255;
+    const a = alpha[i] / 255;
     d[i * 4] = d[i * 4] * a + PAPER[0] * (1 - a);
     d[i * 4 + 1] = d[i * 4 + 1] * a + PAPER[1] * (1 - a);
     d[i * 4 + 2] = d[i * 4 + 2] * a + PAPER[2] * (1 - a);

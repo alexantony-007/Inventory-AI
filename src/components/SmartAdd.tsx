@@ -2,17 +2,20 @@
 import { useState } from "react";
 import { fileToDataUrl, shrinkImage } from "@/lib/storage";
 import ItemForm from "./ItemForm";
+import WardrobeAdd from "./WardrobeAdd";
+import type { Person } from "@/lib/wardrobe";
 import AssemblyBuilder from "./AssemblyBuilder";
 import MultiItemScanner from "./MultiItemScanner";
 import PhotoPicker from "./PhotoPicker";
 import PicThumb, { type Pic } from "./PicThumb";
 
 type Opt = { id: string; label: string };
-type Stage = "pick" | "checking" | "choose" | "single" | "separate" | "assembled";
+type Stage = "pick" | "checking" | "choose" | "clothing" | "wardrobe" | "single" | "separate" | "assembled";
 
 const newId = () => Math.random().toString(36).slice(2);
 
 export default function SmartAdd(props: {
+  wardrobe?: { ready: boolean; people: Person[]; canAddPeople: boolean };
   householdId: string;
   isBusiness: boolean;
   defaultCurrency: string;
@@ -23,6 +26,7 @@ export default function SmartAdd(props: {
   const [stage, setStage] = useState<Stage>("pick");
   const [pics, setPics] = useState<Pic[]>([]);
   const [summary, setSummary] = useState("");
+  const [distinct, setDistinct] = useState(1);
   const [likely, setLikely] = useState<"separate" | "assembled" | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
@@ -43,11 +47,16 @@ export default function SmartAdd(props: {
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error ?? "Could not look at the photos");
-      if ((Number(d.distinct_items) || 1) <= 1) {
+      const n = Number(d.distinct_items) || 1;
+      setDistinct(n);
+      setSummary(d.summary ?? `I can see about ${n} different items.`);
+      setLikely(d.likely === "assembled" || d.likely === "separate" ? d.likely : null);
+      if (d.clothing && props.wardrobe?.ready) {
+        // Clothes can go straight into the wardrobe
+        setStage("clothing");
+      } else if (n <= 1) {
         setStage("single");
       } else {
-        setSummary(d.summary ?? `I can see about ${d.distinct_items} different items.`);
-        setLikely(d.likely === "assembled" || d.likely === "separate" ? d.likely : null);
         setStage("choose");
       }
     } catch (e: any) {
@@ -68,6 +77,45 @@ export default function SmartAdd(props: {
     spaceId: props.spaceId,
   };
 
+  if (stage === "wardrobe" && props.wardrobe)
+    return (
+      <div className="space-y-4">
+        <Bar label="Clothes for the wardrobe" onChange={() => setStage("clothing")} />
+        <WardrobeAdd
+          householdId={props.householdId}
+          spaceId={props.spaceId}
+          people={props.wardrobe.people}
+          canAddPeople={props.wardrobe.canAddPeople}
+          closets={props.boxes}
+          categories={props.categories}
+          initialFiles={files}
+          autoStart={props.wardrobe.people.length > 0}
+        />
+      </div>
+    );
+  if (stage === "clothing")
+    return (
+      <div className="space-y-4">
+        <section className="card space-y-3">
+          <h2>These look like clothes</h2>
+          <p className="text-sm">Clothes can go into the family wardrobe, where they are cut out, sorted into closets and used for outfit ideas.</p>
+          <Choice
+            title="Add to the wardrobe"
+            text="Backgrounds are removed and each piece is sorted into a closet for the person it belongs to."
+            recommended
+            onClick={() => setStage("wardrobe")}
+          />
+          <Choice
+            title="Add as ordinary items"
+            text="Keep them like anything else you own, with bills and warranty."
+            onClick={() => setStage(distinct <= 1 ? "single" : "choose")}
+          />
+        </section>
+        <button type="button" className="text-sm underline" onClick={() => setStage("pick")}>
+          Change the photos
+        </button>
+      </div>
+    );
   if (stage === "single")
     return (
       <div className="space-y-4">
@@ -152,7 +200,7 @@ export default function SmartAdd(props: {
             </div>
           </>
         )}
-        <button type="button" onClick={check} disabled={!pics.length || stage === "checking"} className="btn-primary">
+        <button type="button" onClick={check} disabled={!pics.length || stage === "checking"} className={pics.length ? "btn-save" : "btn-primary"}>
           {stage === "checking" ? "Looking at the photos..." : "Continue"}
         </button>
       </section>

@@ -320,7 +320,7 @@ export default function AssemblyBuilder(props: {
                 </div>
               </>
             )}
-            <button type="button" onClick={() => readBuild()} disabled={!pics.length || !!busy} className="btn-primary">
+            <button type="button" onClick={() => readBuild()} disabled={!pics.length || !!busy} className={pics.length ? "btn-save" : "btn-primary"}>
               Read photos and build the list
             </button>
           </>

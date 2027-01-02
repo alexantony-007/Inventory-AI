@@ -79,12 +79,21 @@ export async function compressToTarget(
 
 export async function uploadPhoto(householdId: string, file: File) {
   const supabase = supabaseBrowser();
-  const ext = file.type === "image/webp" ? "webp" : "jpg";
+  const ext = file.type === "image/webp" ? "webp" : file.type === "image/png" ? "png" : "jpg";
   const path = `${householdId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("photos").upload(path, file, {
-    contentType: file.type || "image/jpeg",
-    cacheControl: "31536000",
-  });
+  const send = () =>
+    supabase.storage.from("photos").upload(path, file, {
+      contentType: file.type || "image/jpeg",
+      cacheControl: "31536000",
+    });
+  let { error } = await send();
+  // The photo storage folder (called a bucket) is created automatically the first time it is missing
+  if (error && /bucket not found/i.test(error.message)) {
+    const r = await fetch("/api/storage/ensure", { method: "POST" });
+    if (r.ok) ({ error } = await send());
+  }
+  if (error && /row-level security|not authorized|violates/i.test(error.message))
+    throw new Error("Photo storage is not set up yet. Run the storage part of supabase/schema.sql in the Supabase SQL Editor.");
   if (error) throw error;
   return path;
 }

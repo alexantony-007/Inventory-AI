@@ -1,79 +1,15 @@
-"use client";
-import { useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import LoginForm from "@/components/LoginForm";
+import { approvalConfig } from "@/lib/access-rules";
 
-function nextPath() {
-  const n = new URLSearchParams(location.search).get("next");
-  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
-}
+export const dynamic = "force-dynamic";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [msg, setMsg] = useState("");
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg("");
-    const supabase = supabaseBrowser();
-    const next = nextPath();
-    const { error } =
-      mode === "in"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-          });
-    if (error) return setMsg(error.message);
-    if (mode === "up") return setMsg("Check your email to confirm your account, then sign in.");
-    location.href = next;
-  }
-
-  async function google() {
-    const next = nextPath();
-    await supabaseBrowser().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-  }
-
-  return (
-    <main className="mx-auto max-w-sm space-y-5 p-6 pt-16">
-      <div>
-        <span className="label-tag">Box 1</span>
-        <h1 className="mt-2">Home Inventory</h1>
-        <p className="muted">Know what you own, where it is, and when the warranty ends.</p>
-        <p className="muted">Some sites need the admin to approve new accounts.</p>
-      </div>
-      <form onSubmit={submit} className="space-y-3">
-        <input
-          className="input"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="input"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={6}
-        />
-        <button className="btn-primary">{mode === "in" ? "Sign in" : "Create account"}</button>
-      </form>
-      <button onClick={google} className="btn-outline">
-        Continue with Google
-      </button>
-      <button className="text-sm underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-        {mode === "in" ? "New here? Create an account" : "Have an account? Sign in"}
-      </button>
-      {msg && <p className="text-sm text-red-700 dark:text-red-400">{msg}</p>}
-    </main>
-  );
+  // LOGIN_NOTICE lets the site owner write their own message. If approval is on, a plain default is shown.
+  const custom = (process.env.LOGIN_NOTICE ?? "").trim();
+  const notice =
+    custom ||
+    (approvalConfig().required
+      ? "This is a private site. You may not be able to sign in without approval from the admin."
+      : "");
+  return <LoginForm notice={notice} />;
 }

@@ -293,7 +293,7 @@ export default function MultiItemScanner(props: {
               ))}
             </div>
           )}
-          <button type="button" onClick={() => readAll()} disabled={!pics.length || !!busy} className="btn-primary">
+          <button type="button" onClick={() => readAll()} disabled={!pics.length || !!busy} className={pics.length ? "btn-save" : "btn-primary"}>
             Read the items
           </button>
         </section>

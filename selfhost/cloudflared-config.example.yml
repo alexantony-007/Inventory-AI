@@ -1,0 +1,11 @@
+# Cloudflare Tunnel settings for a tunnel you manage from a file.
+# Replace TUNNEL-ID and the Unraid address. Only the three paths the app uses are reachable from the internet.
+tunnel: TUNNEL-ID
+credentials-file: /etc/cloudflared/TUNNEL-ID.json
+
+ingress:
+  - hostname: db.kachappilly.one
+    path: ^/(auth|rest|storage)/v1/
+    service: http://YOUR-UNRAID-IP:8000
+  # Everything else, including the Supabase dashboard, is refused
+  - service: http_status:404

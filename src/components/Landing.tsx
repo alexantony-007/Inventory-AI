@@ -22,6 +22,10 @@ const features = [
     text: "Upload the part boxes and bills of a custom PC. The parts list is built for you, each part keeping its own bill.",
   },
   {
+    title: "A wardrobe for the whole family",
+    text: "Cut-out photos of every piece of clothing, sorted into closets for each person. Ask for outfit ideas for any event. Kids only see their own.",
+  },
+  {
     title: "For home or for business",
     text: "Keep several houses and workshops in one login. Businesses get asset tags and an Excel export for ERPNext.",
   },
@@ -59,13 +63,15 @@ export default function Landing({
       <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">
           <span className="label-tag">Free and open source</span>
-          <h1 className="!text-4xl !leading-[1.1] md:!text-5xl">
+          <h1 className="!text-4xl !leading-[1.3] md:!text-5xl md:!leading-[1.3]">
             Know what you own, where it is, and{" "}
-            <span className="rounded bg-tape px-1.5 text-[#1C2530]">when the warranty ends.</span>
+            <span className="rounded bg-tape px-1.5 text-[#1C2530] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
+              when the warranty ends.
+            </span>
           </h1>
           <p className="text-lg text-ink/70">
-            Take a photo. Home Inventory reads the model and serial number, files the bill, and tells you which box it
-            lives in. No typing, no spreadsheets.
+            From tools and TVs to T-shirts. Take a photo and Home Inventory reads the model and serial number, files the
+            bill, and tells you which box it lives in. Clothes get their own family wardrobe.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/login" className="btn-primary !w-auto">

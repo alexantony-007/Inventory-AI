@@ -99,6 +99,7 @@ Return ONLY a JSON object:
   "matched_name": "the product name on the page",
   "source_url": "the page you used",
   "specs": { "key": "value" },
+  "manual_url": "a direct link to the official user manual PDF on the manufacturer's own website, if you found one" or null,
   "warranty_note": string or null
 }`;
   const messages: any[] = [{ role: "user", content: prompt }];
@@ -258,6 +259,7 @@ Return ONLY a JSON object:
 {
   "distinct_items": number (your best estimate; use 1 if it is plausibly a single item),
   "likely": "separate" or "assembled" or null,
+  "clothing": true if most of the photos show clothes, shoes, bags or other things worn (for a wardrobe), otherwise false,
   "summary": "one short sentence for the person, for example: I can see 5 similar Wi-Fi access points lined up."
 }
 
@@ -300,6 +302,39 @@ Rules:
 - If photos overlap, list an item only once.
 - Do not list the shelf, table or box itself.`;
   return ask([...images.map(imageBlock), { type: "text", text: prompt }], 8000);
+}
+
+// ----- Wardrobe (from the Family Closet project) -----
+
+// Describes one garment from a photo and picks the closet it belongs in.
+export async function analyzeClothing(image: string, closets: string[], itemTypes: string[]) {
+  const prompt = `You catalogue clothing photos for a family wardrobe app.
+Describe the garment or item in this photo.
+Existing closets: ${closets.join(", ")}.
+Return ONLY a JSON object: {"name": short plain name like "Navy slim-fit blazer", "type": one of ${itemTypes.join("|")}, "colors": up to 3 plain color names, "pattern": "solid" or the pattern name, "formality": 1 (very casual) to 5 (very formal), "closet": the best existing closet name exactly as written, or a new short closet name only if none fit}`;
+  return ask([imageBlock(image), { type: "text", text: prompt }], 400);
+}
+
+const STYLIST = `You are a personal stylist for a family wardrobe. Use only the items provided, referenced by id.
+Styling principles:
+- Match the outfit's formality to the event; keep every piece within one formality level of the others.
+- Build around one statement piece and keep the rest quiet.
+- Neutrals (black, white, grey, navy, beige, brown) pair with everything. For colour, use analogous or complementary pairs and no more than three colours in total.
+- Avoid two competing patterns; pair a pattern with solids.
+- Make each outfit complete: a top and bottom, or a dress or traditional outfit, plus outerwear, footwear and an accessory when the wardrobe has them.
+- Offer up to three clearly different outfits.
+Reply with one JSON object and nothing else: {"outfits":[{"title":"short name","itemIds":["id",...],"why":"one or two sentences on the colour and formality logic"}],"note":"optional: what the wardrobe is missing for this event"}`;
+
+export async function suggestOutfits(event: string, personName: string, items: any[]) {
+  const list = items.map((i) => ({ id: i.id, name: i.name, type: i.type, colors: i.colors, pattern: i.pattern, formality: i.formality, closet: i.closet }));
+  const res = await client().messages.create({
+    model: MODEL,
+    max_tokens: 1500,
+    system: STYLIST,
+    messages: [{ role: "user", content: `Dress ${personName} for: ${event}\n\nWardrobe:\n${JSON.stringify(list)}` }],
+  });
+  const text = res.content.map((c: any) => (c.type === "text" ? c.text : "")).join("");
+  return parseJson(text);
 }
 
 // Reads books from photos of shelves, stacks or covers. Each book becomes its own entry.

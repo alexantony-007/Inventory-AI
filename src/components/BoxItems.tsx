@@ -49,13 +49,33 @@ export default function BoxItems({ box, items, otherBoxes }: { box: BoxOpt; item
     location.reload();
   }
 
-  async function remove() {
-    const msg = items.length
-      ? `Delete the box "${box.label}"? The ${items.length} item${items.length === 1 ? "" : "s"} in it are kept, but will have no box.`
-      : `Delete the box "${box.label}"?`;
-    if (!confirm(msg)) return;
+  // Delete the items that are ticked
+  async function removeSelected() {
+    if (!sel.size) return;
+    if (!confirm(`Delete ${sel.size} selected item${sel.size === 1 ? "" : "s"}? This cannot be undone.`)) return;
     setBusy(true);
-    const { error } = await supabaseBrowser().from("boxes").delete().eq("id", box.id);
+    const { error } = await supabaseBrowser().from("items").delete().in("id", [...sel]);
+    if (error) {
+      setBusy(false);
+      return alert(error.message);
+    }
+    location.reload();
+  }
+
+  // A box can only be deleted when it is empty. Items must be moved or deleted first.
+  async function remove() {
+    setBusy(true);
+    const supabase = supabaseBrowser();
+    const { count } = await supabase.from("items").select("id", { count: "exact", head: true }).eq("box_id", box.id);
+    if ((count ?? 0) > 0) {
+      setBusy(false);
+      return alert(`This box still has ${count} item${count === 1 ? "" : "s"}. Move or delete them first, then delete the box.`);
+    }
+    if (!confirm(`Delete the box "${box.label}"?`)) {
+      setBusy(false);
+      return;
+    }
+    const { error } = await supabase.from("boxes").delete().eq("id", box.id);
     if (error) {
       setBusy(false);
       return alert(error.message);
@@ -145,10 +165,16 @@ export default function BoxItems({ box, items, otherBoxes }: { box: BoxOpt; item
           <button className="btn-primary" disabled={busy || !target} onClick={move}>
             Move
           </button>
+          <button className="btn-danger w-full" disabled={busy} onClick={removeSelected}>
+            Delete {sel.size} selected
+          </button>
         </section>
       )}
 
-      <button className="btn-danger w-full" disabled={busy} onClick={remove}>
+      {items.length > 0 && (
+        <p className="muted">To delete this box, first tick all its items and move them to another box or delete them.</p>
+      )}
+      <button className="btn-danger w-full" disabled={busy || items.length > 0} onClick={remove}>
         Delete this box
       </button>
     </div>

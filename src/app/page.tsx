@@ -12,7 +12,7 @@ export default async function Dashboard() {
     return (
       <Landing
         approvalRequired={approvalConfig().required}
-        githubUrl={process.env.NEXT_PUBLIC_GITHUB_URL || null}
+        githubUrl={process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/alexantony-007/Inventory-AI"}
       />
     );
   }
@@ -23,6 +23,7 @@ export default async function Dashboard() {
     .select("id, name, brand, model, boxes(label)")
     .eq("household_id", householdId)
     .is("parent_id", null)
+    .is("specs->wardrobe", null)
     .order("created_at", { ascending: false })
     .limit(15);
   if (role !== "owner") recent = recent.eq("created_by", user.id);
@@ -36,10 +37,11 @@ export default async function Dashboard() {
       .from("items")
       .select("id, name, warranty_end")
       .eq("household_id", householdId)
+      .is("specs->wardrobe", null)
       .gte("warranty_end", today)
       .lte("warranty_end", soon)
       .order("warranty_end"),
-    supabase.from("items").select("id", { count: "exact", head: true }).eq("household_id", householdId),
+    supabase.from("items").select("id", { count: "exact", head: true }).eq("household_id", householdId).is("specs->wardrobe", null),
     supabase.from("boxes").select("id", { count: "exact", head: true }).eq("household_id", householdId),
   ]);
 
@@ -63,9 +65,14 @@ export default async function Dashboard() {
         <button className="btn-primary !w-auto">Search</button>
       </form>
 
-      <Link href="/items/new" className="btn-primary">
-        Add something
-      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/items/new" className="btn-primary">
+          Add something
+        </Link>
+        <Link href="/wardrobe" className="btn-outline">
+          Wardrobe
+        </Link>
+      </div>
 
       <section id="expiring" className="space-y-1">
         <h2>Warranties ending in 60 days</h2>

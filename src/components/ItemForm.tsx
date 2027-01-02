@@ -183,6 +183,7 @@ export default function ItemForm(props: {
             const w = await r2.json();
             if (r2.ok && w.found) {
               specs = { ...(w.specs ?? {}), ...specs }; // printed values win over web values
+              if (w.manual_url) specs = { ...specs, "User manual": w.manual_url };
               if (w.matched_name) {
                 guess = w.matched_name;
                 confident = true; // the page matched this exact model
@@ -488,7 +489,7 @@ export default function ItemForm(props: {
           type="button"
           onClick={() => readPhotos()}
           disabled={!photos.length || !!busy}
-          className="btn-primary"
+          className={photos.length ? "btn-save" : "btn-primary"}
         >
           {props.isToolbox ? "Read tools" : "Read photos"}
         </button>

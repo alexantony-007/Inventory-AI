@@ -48,6 +48,7 @@ export async function GET() {
       "id, parent_id, name, brand, model, purchase_date, purchase_price, currency, asset_tag, supplier_name, is_assembly, categories(name, in_erpnext), boxes(label)"
     )
     .eq("household_id", m.householdId)
+    .is("specs->wardrobe", null)
     .order("name");
   const everything: any[] = data ?? [];
 
